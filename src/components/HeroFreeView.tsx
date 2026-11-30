@@ -29,13 +29,17 @@ export default function HeroFreeView({
   hero,
   device = 'desktop',
   interactive = false,
+  externalBackground = false,
 }: {
   hero: HeroContent;
   device?: HeroDevice;
   interactive?: boolean;
+  /** La imagen de fondo la dibuja quien usa el componente (la tienda), así solo se descarga una. */
+  externalBackground?: boolean;
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
-  const [scale, setScale] = useState(1);
+  // null = aún sin medir: el contenido se oculta un instante para no verse a tamaño real.
+  const [scale, setScale] = useState<number | null>(null);
   const base = HERO_BASE[device];
 
   useEffect(() => {
@@ -76,16 +80,19 @@ export default function HeroFreeView({
   const logoSize = isMobile ? 130 : 180;
 
   return (
-    <div ref={wrapRef} className="relative w-full overflow-hidden" style={{ height: base.h * scale }}>
+    // El alto sale de la proporción del lienzo (no de JavaScript): la página no "salta" al cargar.
+    <div ref={wrapRef} className="relative w-full overflow-hidden" style={{ aspectRatio: `${base.w} / ${base.h}` }}>
       <div
         className="absolute top-0 left-0 origin-top-left"
-        style={{ width: base.w, height: base.h, transform: `scale(${scale})` }}
+        style={{ width: base.w, height: base.h, transform: `scale(${scale ?? 1})`, visibility: scale === null ? 'hidden' : undefined }}
       >
         {/* Fondo */}
         {bgUrl ? (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={bgUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            {!externalBackground && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={bgUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            )}
             <div className="absolute inset-0 bg-black" style={{ opacity: overlay }} />
           </>
         ) : bgColorCss ? (
