@@ -1,0 +1,11 @@
+// Revisor de código (ESLint 9, formato "flat"). Reglas recomendadas de Next.js y TypeScript.
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
+
+const config = [
+  ...nextVitals,
+  ...nextTs,
+  { ignores: ['.next/**', 'node_modules/**', 'next-env.d.ts', 'public/**'] },
+];
+
+export default config;

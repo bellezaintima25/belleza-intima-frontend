@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { effectivePrice } from '@/lib/api';
 import { SITE_URL, absoluteImage, getProductForSeo, shortText } from '@/lib/seo';
 
-type Props = { params: { id: string }; children: React.ReactNode };
+// En Next 16 los parámetros de la URL llegan como promesa.
+type Props = { params: Promise<{ id: string }>; children: React.ReactNode };
 
 export async function generateMetadata({ params }: Pick<Props, 'params'>): Promise<Metadata> {
-  const p = await getProductForSeo(params.id);
-  const canonical = `/products/${params.id}`;
+  const { id } = await params;
+  const p = await getProductForSeo(id);
+  const canonical = `/products/${id}`;
   if (!p) return { title: 'Producto', alternates: { canonical } };
 
   const image = absoluteImage(p.images?.[0]?.url);
@@ -29,7 +31,8 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>): Promi
 }
 
 export default async function ProductLayout({ params, children }: Props) {
-  const p = await getProductForSeo(params.id);
+  const { id } = await params;
+  const p = await getProductForSeo(id);
   // Datos estructurados: permiten a Google mostrar precio y disponibilidad en los resultados.
   const jsonLd = p && {
     '@context': 'https://schema.org',

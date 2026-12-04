@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { absoluteImage, getComboForSeo, shortText } from '@/lib/seo';
 
-type Props = { params: { id: string }; children: React.ReactNode };
+// En Next 16 los parámetros de la URL llegan como promesa.
+type Props = { params: Promise<{ id: string }>; children: React.ReactNode };
 
 export async function generateMetadata({ params }: Pick<Props, 'params'>): Promise<Metadata> {
-  const c = await getComboForSeo(params.id);
-  const canonical = `/combos/${params.id}`;
+  const { id } = await params;
+  const c = await getComboForSeo(id);
+  const canonical = `/combos/${id}`;
   if (!c) return { title: 'Combo', alternates: { canonical } };
 
   const image = absoluteImage(c.image_url ?? c.images?.[0]?.url ?? c.items?.[0]?.product?.images?.[0]?.url);

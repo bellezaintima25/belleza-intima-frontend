@@ -56,6 +56,11 @@ const nextConfig = {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
   images: {
+    // Next 16 solo acepta las calidades listadas (por defecto, solo 75). El banner del inicio usa 80.
+    qualities: [75, 80],
+    // Next 16 bloquea por defecto optimizar imágenes de direcciones locales; en desarrollo las fotos
+    // subidas las sirve el backend en localhost:8000. En producción queda bloqueado.
+    dangerouslyAllowLocalIP: !isProd,
     remotePatterns: [
       // Cloudflare R2 public bucket
       {
